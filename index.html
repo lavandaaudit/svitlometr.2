@@ -406,49 +406,73 @@
 
         <div class="monitors-grid" id="m-grid"></div>
 
-        <div class="analytical-block" id="full-analysis">
+        <div class="analytical-block" id="full-analysis" style="grid-template-columns:1fr 1fr 1fr; grid-template-rows:auto auto;">
+
+            <!-- SECTION 1: Solar Wind -->
             <div class="analysis-section">
-                <div class="summary-title">Параметри Сонячного Вітру (NOAA / DSCOVR)</div>
+                <div class="summary-title">Сонячний Вітер · DSCOVR L1</div>
                 <div class="phys-stats-grid">
                     <div class="stat-item">Швидкість (v): <b id="st-lambda">---</b></div>
                     <div class="stat-item">Щільність (n): <b id="st-freq">---</b></div>
-                    <div class="stat-item">IMF Bt: <b id="st-energy">---</b></div>
-                    <div class="stat-item">IMF напрямок: <b id="st-mom">---</b></div>
-                    <div class="stat-item">Kp-індекс: <b id="st-refr">---</b></div>
-                    <div class="stat-item">Сонячні плями (SSN): <b id="st-coh">---</b></div>
+                    <div class="stat-item">Температура (T): <b id="st-temp">---</b></div>
+                    <div class="stat-item">Дин. тиск (P): <b id="st-pressure">---</b></div>
                 </div>
             </div>
 
+            <!-- SECTION 2: IMF -->
             <div class="analysis-section">
-                <div class="summary-title">Стан Космічного Потоку (Live Data)</div>
-                <div class="narrative-content" id="space-narrative">
-                    Аналіз потоку... Очікування даних від DSCOVR та GOES...
-                </div>
-            </div>
-
-            <div class="analysis-section">
-                <div class="summary-title">Геомагнітний та Радіаційний Аналіз</div>
+                <div class="summary-title">Міжпланетне Магнітне Поле · IMF</div>
                 <div class="phys-stats-grid">
-                    <div class="stat-item">K-Index (Kp): <b id="st-kp">---</b></div>
+                    <div class="stat-item">IMF Bt (total): <b id="st-energy">---</b></div>
+                    <div class="stat-item">IMF Bz: <b id="st-bz">---</b></div>
+                    <div class="stat-item">IMF By: <b id="st-by">---</b></div>
+                    <div class="stat-item">Напрямок Bz: <b id="st-mom">---</b></div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Geomagnetic -->
+            <div class="analysis-section">
+                <div class="summary-title">Геомагнітний Стан · NOAA</div>
+                <div class="phys-stats-grid">
+                    <div class="stat-item">Kp-індекс: <b id="st-refr">---</b></div>
+                    <div class="stat-item">Рівень бурі: <b id="st-storm">---</b></div>
                     <div class="stat-item">X-Ray Flux: <b id="st-xray">---</b></div>
                     <div class="stat-item">Proton Flux: <b id="st-proton">---</b></div>
-                    <div class="stat-item">Sunspots (SSN): <b id="st-ssn">---</b></div>
-                </div>
-                <div class="narrative-content" id="geo-narrative" style="margin-top:10px; font-size:10px; opacity:0.8;">
-                    Стан магнітосфери: Калібрування...
                 </div>
             </div>
 
+            <!-- SECTION 4: Flares & Activity -->
             <div class="analysis-section">
-                <div class="summary-title">Комплексний Висновок Системи</div>
-                <div class="narrative-content" id="system-verdict" style="color: var(--accent); font-weight: 500;">
-                    Завантаження інтелектуального модуля аналізу...
+                <div class="summary-title">Спалахи та Активність · GOES</div>
+                <div class="phys-stats-grid">
+                    <div class="stat-item">X-Ray клас (зараз): <b id="st-flare">---</b></div>
+                    <div class="stat-item">X-спалахів (7 днів): <b id="st-xcount">---</b></div>
+                    <div class="stat-item">Найсильніший спалах: <b id="st-strongest">---</b></div>
+                    <div class="stat-item">F10.7 (sfu): <b id="st-f107">---</b></div>
+                    <div class="stat-item">Сонячні плями (SSN): <b id="st-coh">---</b></div>
+                    <div class="stat-item">SSN з SIDC: <b id="st-ssn">---</b></div>
                 </div>
             </div>
+
+            <!-- SECTION 5: Solar Wind Narrative -->
+            <div class="analysis-section">
+                <div class="summary-title">Аналіз Потоку · Live</div>
+                <div class="narrative-content" id="space-narrative">Очікування даних від DSCOVR та GOES...</div>
+            </div>
+
+            <!-- SECTION 6: Verdict -->
+            <div class="analysis-section" style="grid-column: span 1;">
+                <div class="summary-title">Геомагнітний Аналіз · Висновок</div>
+                <div class="narrative-content" id="geo-narrative" style="margin-bottom:10px;">Калібрування...</div>
+                <div class="narrative-content" id="system-verdict" style="color:var(--accent); font-weight:500; border-top:1px solid var(--border); padding-top:8px; margin-top:8px;">Завантаження...</div>
+            </div>
+
         </div>
     </div>
 
+
     <script>
+
         // Updated styles for the expanded analytical block
         const styleSheet = document.createElement("style");
         styleSheet.innerText = `
@@ -490,10 +514,242 @@
         document.head.appendChild(styleSheet);
 
         // Configuration & State
-        const proxy = 'https://api.codetabs.com/v1/proxy?quest='; 
+        const proxy = 'https://api.codetabs.com/v1/proxy?quest=';
         let currentMode = 'interference';
-        let solarData = { speed: 432, dens: 2.1, mag: 4.8, kp: 1.3, xray: 'Normal', ssn: 142, proton: 'Normal' };
-        let lastFetchStatus = "initial"; 
+        let solarData = {
+            speed: 432, dens: 2.1, temp: 80000, mag: 4.8, bz: -2, by: 1,
+            kp: 1.3, xray: 'Normal', ssn: 142, proton: 'Normal',
+            pressure: 2.1, flareClass: '---', f107: 150,
+            stormLevel: 'Quiet', xFlareCount: 0, strongestFlare: 'None'
+        };
+        let lastFetchStatus = 'initial';
+
+        function classifyFlare(flux) {
+            if (typeof flux !== 'number' || flux <= 0) return '---';
+            if (flux >= 1e-4) return 'X' + (flux / 1e-4).toFixed(1);
+            if (flux >= 1e-5) return 'M' + (flux / 1e-5).toFixed(1);
+            if (flux >= 1e-6) return 'C' + (flux / 1e-6).toFixed(1);
+            if (flux >= 1e-7) return 'B' + (flux / 1e-7).toFixed(1);
+            return 'A' + (flux / 1e-8).toFixed(1);
+        }
+
+        async function fetchSource(url) {
+            const controller = new AbortController();
+            const tid = setTimeout(() => controller.abort(), 9000);
+            try {
+                const r = await fetch(proxy + encodeURIComponent(url), { signal: controller.signal });
+                clearTimeout(tid);
+                if (!r.ok) return null;
+                return await r.json();
+            } catch { return null; }
+        }
+
+        async function fetchAllData() {
+            nextUpdate = 30;
+            let successCount = 0;
+            const U = {
+                plasma:  'https://services.swpc.noaa.gov/products/solar-wind/plasma-5-minute.json',
+                mag:     'https://services.swpc.noaa.gov/products/solar-wind/mag-5-minute.json',
+                kp:      'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',
+                scales:  'https://services.swpc.noaa.gov/products/noaa-scales.json',
+                ssn:     'https://services.swpc.noaa.gov/products/summary/sunspot-number.json',
+                xray:    'https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json',
+                indices: 'https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json',
+                donki:   'https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get/FLR'
+            };
+            const [pD, mD, kD, sD, dD, xD, iD, fD] = await Promise.all([
+                fetchSource(U.plasma), fetchSource(U.mag), fetchSource(U.kp),
+                fetchSource(U.scales), fetchSource(U.ssn), fetchSource(U.xray),
+                fetchSource(U.indices), fetchSource(U.donki)
+            ]);
+            if (pD && pD.length > 1) {
+                const l = pD[pD.length - 1];
+                if (l[2]) { solarData.speed = parseFloat(l[2]); successCount++; }
+                if (l[1]) solarData.dens  = parseFloat(l[1]);
+                if (l[3]) solarData.temp  = parseFloat(l[3]);
+                solarData.pressure = parseFloat((solarData.dens * Math.pow(solarData.speed, 2) * 1.67e-6).toFixed(2));
+            }
+            if (mD && mD.length > 1) {
+                const l = mD[mD.length - 1];
+                if (l[6]) { solarData.mag = parseFloat(l[6]); successCount++; }
+                if (l[3]) solarData.bz = parseFloat(l[3]);
+                if (l[2]) solarData.by = parseFloat(l[2]);
+            }
+            if (kD && kD.length > 1) {
+                const l = kD[kD.length - 1];
+                // noaa-planetary-k-index.json returns objects with .Kp property
+                const kpVal = l.Kp !== undefined ? parseFloat(l.Kp) : parseFloat(l[1]);
+                if (!isNaN(kpVal)) { solarData.kp = kpVal; successCount++; }
+            }
+            if (sD) {
+                if (sD.r && sD.r.text) solarData.xray   = sD.r.text;
+                if (sD.s && sD.s.text) solarData.proton = sD.s.text;
+                if (sD.g && sD.g.Scale) {
+                    const g = parseInt(sD.g.Scale);
+                    solarData.stormLevel = g >= 1 ? 'G' + g : 'Quiet';
+                }
+            }
+            if (dD && dD.Sum) { solarData.ssn = dD.Sum; }
+            if (xD && xD.length > 0) {
+                const flux = parseFloat(xD[xD.length - 1].flux);
+                solarData.flareClass = classifyFlare(flux);
+            }
+            if (iD && iD.length > 0) {
+                const lat = iD[iD.length - 1];
+                if (lat.f10_7 || lat['f10.7']) solarData.f107 = lat.f10_7 || lat['f10.7'];
+                if (lat.ssn) solarData.ssn = lat.ssn;
+            }
+            if (fD && Array.isArray(fD)) {
+                const cutoff = Date.now() - 7 * 864e5;
+                const recent = fD.filter(f => new Date(f.peakTime) > cutoff);
+                const xfl = recent.filter(f => f.classType && f.classType.startsWith('X'));
+                solarData.xFlareCount = xfl.length;
+                if (xfl.length > 0) {
+                    const top = xfl.reduce((a, b) =>
+                        (parseFloat(b.classType.slice(1)) || 0) > (parseFloat(a.classType.slice(1)) || 0) ? b : a);
+                    solarData.strongestFlare = top.classType + ' @ ' + new Date(top.peakTime).toLocaleDateString();
+                } else { solarData.strongestFlare = 'None'; }
+            }
+            lastFetchStatus = successCount >= 3 ? 'success' : successCount > 0 ? 'partial' : 'failed';
+            updateUI();
+        }
+
+        function updateUI() {
+            const ok = lastFetchStatus === 'success' || lastFetchStatus === 'partial';
+            const na = '---';
+            // HUD top bar
+            const syncEl = document.getElementById('sol-sync');
+            const col = lastFetchStatus === 'success' ? '#0f0' : lastFetchStatus === 'partial' ? '#ff0' : '#f44';
+            const lbl = lastFetchStatus === 'initial' ? 'INIT' : lastFetchStatus.toUpperCase();
+            syncEl.innerHTML = `<span style="color:${col}">${lbl}</span> ${new Date().toLocaleTimeString()}`;
+            document.getElementById('sol-wind').innerText = ok ? solarData.speed.toFixed(0) : na;
+            document.getElementById('sol-dens').innerText = ok ? solarData.dens.toFixed(1)  : na;
+            document.getElementById('sol-mag').innerText  = ok ? solarData.mag.toFixed(1)   : na;
+            // Section 1 - Solar Wind
+            document.getElementById('st-lambda').innerText   = ok ? solarData.speed.toFixed(1) + ' km/s'  : na;
+            document.getElementById('st-freq').innerText     = ok ? solarData.dens.toFixed(2)  + ' p/cm³' : na;
+            document.getElementById('st-temp').innerText     = ok ? (solarData.temp / 1000).toFixed(0) + ' kK' : na;
+            document.getElementById('st-pressure').innerText = ok ? solarData.pressure.toFixed(2) + ' nPa' : na;
+            // Section 2 - IMF
+            document.getElementById('st-energy').innerText = ok ? solarData.mag.toFixed(2) + ' nT'  : na;
+            document.getElementById('st-bz').innerText     = ok ? solarData.bz.toFixed(2)  + ' nT'  : na;
+            document.getElementById('st-by').innerText     = ok ? solarData.by.toFixed(2)  + ' nT'  : na;
+            document.getElementById('st-mom').innerText    = ok ? (solarData.bz < 0 ? '▼ South (небезпечно)' : '▲ North (безпечно)') : na;
+            // Section 3 - Geomagnetic
+            document.getElementById('st-refr').innerText  = ok ? solarData.kp.toFixed(1) : na;
+            document.getElementById('st-storm').innerText = ok ? solarData.stormLevel : na;
+            document.getElementById('st-xray').innerText  = ok ? solarData.xray        : na;
+            document.getElementById('st-proton').innerText= ok ? solarData.proton       : na;
+            // Section 4 - Flares
+            document.getElementById('st-flare').innerText    = ok ? solarData.flareClass     : na;
+            document.getElementById('st-xcount').innerText   = ok ? String(solarData.xFlareCount) : na;
+            document.getElementById('st-strongest').innerText= ok ? solarData.strongestFlare  : na;
+            document.getElementById('st-f107').innerText     = ok ? String(solarData.f107)     : na;
+            document.getElementById('st-coh').innerText      = ok ? String(solarData.ssn)      : na;
+            document.getElementById('st-ssn').innerText      = ok ? String(solarData.ssn)      : na;
+            updateSystemLogic(ok);
+            generateWideAnalysis(ok);
+        }
+
+        function updateSystemLogic(ok) {
+            if (ok) {
+                params.speed       = (solarData.speed - 300) / 15 + 9;
+                params.intensity   = solarData.dens / 5 + 1;
+                params.qnoise      = (solarData.kp / 9) * 0.5;
+                params.waveBend    = (solarData.mag - 5) / 10;
+                params.curvature   = (solarData.mag - 10) / 20;
+                params.polarization= Math.abs(Math.sin(solarData.bz * 0.3));
+            }
+        }
+
+        function generateWideAnalysis(ok) {
+            const spaceN  = document.getElementById('space-narrative');
+            const geoN    = document.getElementById('geo-narrative');
+            const verdict = document.getElementById('system-verdict');
+
+            if (!ok) {
+                spaceN.innerHTML  = '<span style="color:#f44">⚠ Немає з\'єднання з NOAA API. Дані недоступні.</span>';
+                geoN.innerHTML    = '<span style="color:#f44">⚠ Геомагнітні дані недоступні. Перевірте мережу.</span>';
+                verdict.innerHTML = '<b>ОЧІКУВАННЯ:</b> Система чекає на телеметрію від DSCOVR (L1) та GOES.';
+                return;
+            }
+
+            // ── SOLAR WIND NARRATIVE ─────────────────────────────────────────────
+            const speedTag  = solarData.speed > 700 ? `<b style="color:#f44">ВИСОКА (${solarData.speed.toFixed(0)} km/s)</b>`
+                            : solarData.speed > 450 ? `<b style="color:#ff0">ПІДВИЩЕНА (${solarData.speed.toFixed(0)} km/s)</b>`
+                            : `<b style="color:#0f0">НОРМА (${solarData.speed.toFixed(0)} km/s)</b>`;
+            const pressTag  = solarData.pressure > 10 ? `<b style="color:#f44">${solarData.pressure.toFixed(2)} nPa (ВИСОКА)</b>`
+                            : solarData.pressure > 5  ? `<b style="color:#ff0">${solarData.pressure.toFixed(2)} nPa (ПОМІРНА)</b>`
+                            : `<b style="color:#0f0">${solarData.pressure.toFixed(2)} nPa (НОРМА)</b>`;
+            const bzTag     = solarData.bz < -10 ? `<b style="color:#f44">${solarData.bz.toFixed(1)} nT (КРИТИЧНО South — геошторм можливий)</b>`
+                            : solarData.bz < -5  ? `<b style="color:#ff0">${solarData.bz.toFixed(1)} nT (South — увага)</b>`
+                            : solarData.bz < 0   ? `<b style="color:#adf">${solarData.bz.toFixed(1)} nT (слабо South)</b>`
+                            : `<b style="color:#0f0">${solarData.bz.toFixed(1)} nT (North — безпечно)</b>`;
+
+            let s = `<b>Сонячний вітер</b> зафіксовано зі швидкістю ${speedTag}, щільністю протонів <b>${solarData.dens.toFixed(1)} p/cm³</b>`
+                  + ` та температурою плазми <b>${(solarData.temp/1000).toFixed(0)} kK</b>. `
+                  + `Динамічний тиск на магнітосферу: ${pressTag}. `
+                  + `<br><b>IMF Bt</b> = <b>${solarData.mag.toFixed(1)} nT</b>. `
+                  + `Компонент <b>Bz</b> = ${bzTag} — ключовий індикатор ризику геомагнітної бурі`
+                  + ` (від'ємний Bz → магнітне з'єднання з полем Землі → вхід плазми). `
+                  + `IMF <b>By</b> = <b>${solarData.by.toFixed(1)} nT</b>.`;
+            if (solarData.bz < -5) {
+                s += ` <b style="color:#f90">⚠ Від'ємний Bz посилює геомагнітний вплив.</b>`;
+            }
+            spaceN.innerHTML = s;
+
+            // ── GEOMAGNETIC + FLARE NARRATIVE ────────────────────────────────────
+            const kpTag = solarData.kp >= 7 ? `<b style="color:#f44">Kp = ${solarData.kp.toFixed(1)} (G${solarData.kp >= 8 ? '4–5' : '3'} — ШТОРМ)</b>`
+                        : solarData.kp >= 5 ? `<b style="color:#f90">Kp = ${solarData.kp.toFixed(1)} (G1–G2 — ШТОРМ)</b>`
+                        : solarData.kp >= 3 ? `<b style="color:#ff0">Kp = ${solarData.kp.toFixed(1)} (ЗБУРЕНО)</b>`
+                        : `<b style="color:#0f0">Kp = ${solarData.kp.toFixed(1)} (СПОКІЙНО)</b>`;
+
+            const flareTag = solarData.flareClass.startsWith('X') ? `<b style="color:#f44">${solarData.flareClass} (X-клас — екстремальний)</b>`
+                           : solarData.flareClass.startsWith('M') ? `<b style="color:#f90">${solarData.flareClass} (M-клас — помірний)</b>`
+                           : solarData.flareClass.startsWith('C') ? `<b style="color:#ff0">${solarData.flareClass} (C-клас — слабкий)</b>`
+                           : `<b style="color:#0f0">${solarData.flareClass}</b>`;
+
+            let g = `Геомагнітний індекс ${kpTag}, рівень бурі: <b>${solarData.stormLevel}</b>. `;
+            if (solarData.kp >= 5) g += `Можливі: збої радіозв'язку, GPS, полярні сяйва до 50° широти. `;
+            else if (solarData.kp >= 3) g += `Слабкі збурення магнітосфери, полярні сяйва на широтах 60°+. `;
+            else g += `Магнітосфера стабільна. Умови сприятливі. `;
+
+            g += `<br>Поточний рентгенівський спалах GOES: ${flareTag}. `
+               + `X-спалахів за 7 днів: <b>${solarData.xFlareCount}</b>`
+               + (solarData.xFlareCount > 0 ? `, найсильніший: <b style="color:#f44">${solarData.strongestFlare}</b>` : ' (жодного)')
+               + `. X-Ray Flux (GOES scales): <b>${solarData.xray}</b>. `
+               + `Proton Flux: <b>${solarData.proton}</b>. `
+               + `<br>F10.7 = <b>${solarData.f107} sfu</b> — `
+               + (solarData.f107 > 180 ? 'висока активність хромосфери' : solarData.f107 > 120 ? 'помірна активність' : 'низька активність')
+               + `. SSN = <b>${solarData.ssn}</b> — `
+               + (solarData.ssn > 150 ? 'пік 25-го сонячного циклу' : solarData.ssn > 80 ? 'активна фаза циклу 25' : 'спокійна фаза циклу 25') + '.';
+            geoN.innerHTML = g;
+
+            // ── SYSTEM VERDICT ────────────────────────────────────────────────────
+            const isCritical = solarData.kp >= 6 || solarData.speed > 700 || solarData.bz < -15
+                             || solarData.flareClass.startsWith('X') || solarData.pressure > 15;
+            const isElevated = solarData.kp >= 3 || solarData.speed > 450 || solarData.bz < -5
+                             || solarData.flareClass.startsWith('M') || solarData.pressure > 5;
+
+            let v = '';
+            if (isCritical) {
+                v = `<b style="color:#f44">🔴 КРИТИЧНА ГЕОМАГНІТНА ПОДІЯ</b> — зафіксовано один або кілька критичних параметрів: `
+                  + `Kp=${solarData.kp.toFixed(1)}, швидкість=${solarData.speed.toFixed(0)} km/s, Bz=${solarData.bz.toFixed(1)} nT, тиск=${solarData.pressure.toFixed(2)} nPa. `
+                  + `Ризики: збої GPS/навігації, радіозв'язку (HF), можливі перебої в електромережах на полюсах. `
+                  + `Рекомендовано: посилений моніторинг інфраструктури.`;
+            } else if (isElevated) {
+                v = `<b style="color:#ff0">🟡 ПІДВИЩЕНА АКТИВНІСТЬ</b> — параметри вище норми. `
+                  + `Kp=${solarData.kp.toFixed(1)}, v=${solarData.speed.toFixed(0)} km/s, Bz=${solarData.bz.toFixed(1)} nT. `
+                  + `Можливі слабкі збурення іоносфери та геомагнітного поля. Стежте за оновленнями.`;
+            } else {
+                v = `<b style="color:#0f0">🟢 СТАБІЛЬНИЙ СТАН</b> — всі параметри в нормі. `
+                  + `Kp=${solarData.kp.toFixed(1)}, v=${solarData.speed.toFixed(0)} km/s, Bz=${solarData.bz.toFixed(1)} nT, P=${solarData.pressure.toFixed(2)} nPa. `
+                  + `Геомагнітне поле спокійне. Іоносфера стабільна. Радіозв'язок без обмежень.`;
+            }
+            v += `<br><small style="opacity:0.5;font-size:9px;">ДЖЕРЕЛА: NOAA/SWPC DSCOVR L1 · GOES · DONKI. ОНОВЛЕННЯ: 30 сек. IBONARIUM 2026</small>`;
+            verdict.innerHTML = v;
+        }
+
 
         const params = {
             a: 60, lambda: 520, d: 700, intensity: 1.3, speed: 9, 
@@ -519,150 +775,6 @@
             }
         }
 
-        async function fetchAllData() {
-            nextUpdate = 30;
-            let successCount = 0;
-
-            const urls = {
-                plasma: 'https://services.swpc.noaa.gov/products/solar-wind/plasma-5-minute.json',
-                mag: 'https://services.swpc.noaa.gov/products/solar-wind/mag-5-minute.json',
-                kp: 'https://services.swpc.noaa.gov/products/noaa-estimated-planetary-k-index-1-minute.json',
-                scales: 'https://services.swpc.noaa.gov/products/noaa-scales.json',
-                ssn: 'https://services.swpc.noaa.gov/products/summary/sunspot-number.json'
-            };
-
-            // Run in parallel
-            const [pData, mData, kData, sData, dData] = await Promise.all([
-                fetchSource(urls.plasma),
-                fetchSource(urls.mag),
-                fetchSource(urls.kp),
-                fetchSource(urls.scales),
-                fetchSource(urls.ssn)
-            ]);
-
-            if (pData && pData.length > 1) {
-                const l = pData[pData.length - 1];
-                if (l[2]) { solarData.speed = parseFloat(l[2]); successCount++; }
-                if (l[1]) solarData.dens = parseFloat(l[1]);
-            }
-
-            if (mData && mData.length > 1) {
-                const l = mData[mData.length - 1];
-                if (l[6]) { solarData.mag = parseFloat(l[6]); successCount++; }
-            }
-
-            if (kData && kData.length > 1) {
-                const l = kData[kData.length - 1];
-                if (l[1]) { solarData.kp = parseFloat(l[1]); successCount++; }
-            }
-
-            if (sData) {
-                if (sData.r && sData.r.text) solarData.xray = sData.r.text;
-                if (sData.s && sData.s.text) solarData.proton = sData.s.text;
-            }
-
-            if (dData && dData.Sum) solarData.ssn = dData.Sum;
-
-            lastFetchStatus = (successCount >= 3) ? "success" : (successCount > 0 ? "partial" : "failed");
-            updateUI();
-        }
-
-        function updateUI() {
-            const hasData = lastFetchStatus === 'success' || lastFetchStatus === 'partial';
-
-            // Sync indicators
-            const syncEl = document.getElementById('sol-sync');
-            const color = lastFetchStatus === 'success' ? '#0f0' : (lastFetchStatus === 'partial' ? '#ff0' : '#f44');
-            const label = lastFetchStatus === 'initial' ? 'INIT' : lastFetchStatus.toUpperCase();
-            syncEl.innerHTML = `<span style="color:${color}">${label}</span> ${new Date().toLocaleTimeString()}`;
-
-            // HUD — show '---' if no real data
-            document.getElementById('sol-wind').innerText = hasData ? solarData.speed.toFixed(0) : '---';
-            document.getElementById('sol-dens').innerText = hasData ? solarData.dens.toFixed(1) : '---';
-            document.getElementById('sol-mag').innerText  = hasData ? solarData.mag.toFixed(1)  : '---';
-
-            // Detailed Stats — only real values
-            document.getElementById('st-kp').innerText    = hasData ? solarData.kp.toFixed(1)   : '---';
-            document.getElementById('st-xray').innerText  = hasData ? solarData.xray             : '---';
-            document.getElementById('st-proton').innerText = hasData ? solarData.proton          : '---';
-            document.getElementById('st-ssn').innerText   = hasData ? String(solarData.ssn)      : '---';
-
-            updateSystemLogic(hasData);
-            generateWideAnalysis(hasData);
-        }
-
-        function updateSystemLogic(hasData) {
-            if (hasData) {
-                // Drive canvas animations from real data
-                params.speed     = (solarData.speed - 300) / 15 + 9;
-                params.intensity = solarData.dens / 5 + 1;
-                params.qnoise    = (solarData.kp / 9) * 0.5 + (solarData.dens / 50) * 0.2;
-                params.waveBend  = (solarData.mag - 5) / 10;
-                params.curvature = (solarData.mag - 10) / 20;
-                params.polarization = Math.abs(Math.sin(solarData.mag * 0.1));
-            }
-            updateSpaceWeatherStats(hasData);
-        }
-
-        // Displays only REAL measured quantities from NOAA
-        function updateSpaceWeatherStats(hasData) {
-            const na = '---';
-            // Solar wind kinetic energy (real NOAA plasma data)
-            document.getElementById('st-lambda').innerText  = hasData ? solarData.speed.toFixed(1) + ' km/s'  : na;
-            // Proton density (real NOAA plasma data)
-            document.getElementById('st-freq').innerText    = hasData ? solarData.dens.toFixed(2)  + ' p/cm³'  : na;
-            // Photon energy proxy from IMF (real NOAA mag data)
-            document.getElementById('st-energy').innerText  = hasData ? solarData.mag.toFixed(2)   + ' nT'     : na;
-            // IMF Bz component direction
-            document.getElementById('st-mom').innerText     = hasData ? (solarData.mag >= 0 ? '▲ North' : '▼ South') : na;
-            // Kp estimated real-time index
-            document.getElementById('st-refr').innerText    = hasData ? solarData.kp.toFixed(1)    : na;
-            // Sunspot number
-            document.getElementById('st-coh').innerText     = hasData ? String(solarData.ssn)      : na;
-        }
-
-        function generateWideAnalysis(hasData) {
-            const spaceN = document.getElementById('space-narrative');
-            const geoN   = document.getElementById('geo-narrative');
-            const verdict = document.getElementById('system-verdict');
-
-            if (!hasData) {
-                spaceN.innerHTML = '<span style="color:#f44">⚠ Немає з\'єднання з NOAA API. Очікування реальних даних...</span>';
-                geoN.innerHTML   = '<span style="color:#f44">⚠ Геомагнітні дані недоступні. Перевірте мережу.</span>';
-                verdict.innerHTML = '<b>ОЧІКУВАННЯ:</b> Система чекає на реальну телеметрію від DSCOVR (L1) та GOES. Симуляція вимкнена.';
-                return;
-            }
-
-            // --- SOLAR WIND NARRATIVE ---
-            let sText = `Сонячний вітер зафіксовано зі швидкістю <b>${solarData.speed.toFixed(0)} км/с</b> (джерело: DSCOVR L1 NOAA/plasma-5-minute). `;
-            sText += `Щільність протонів: <b>${solarData.dens.toFixed(1)} p/cm³</b>. `;
-            sText += `Міжпланетне магнітне поле (IMF) Bt = <b>${solarData.mag.toFixed(1)} нТл</b>, напрямок: <b>${solarData.mag >= 0 ? '▲ North' : '▼ South'}</b>. `;
-            sText += `Стан сонячної активності: ${solarData.speed > 600 ? '<b style="color:#f44">ВИСОКА (>600 km/s)</b>' : solarData.speed > 450 ? '<b style="color:#ff0">ПОМІРНА</b>' : '<b style="color:#0f0">НОРМАЛЬНА</b>'}.`;
-            spaceN.innerHTML = sText;
-
-            // --- GEOMAGNETIC NARRATIVE ---
-            let gText = `Геомагнітний індекс <b>Kp = ${solarData.kp.toFixed(1)}</b> (джерело: NOAA/noaa-estimated-planetary-k-index-1-minute). `;
-            if (solarData.kp < 3) gText += 'Стан: <b style="color:#0f0">СПОКІЙНИЙ</b> — магнітосфера стабільна, геомагнітних збурень не фіксується. ';
-            else if (solarData.kp < 5) gText += 'Стан: <b style="color:#ff0">ЗБУРЕНИЙ</b> — геомагнітна суббуря, можливі полярні сяйва на широтах 60°+. ';
-            else gText += '<b style="color:#f44">⚠ ГЕОМАГНІТНИЙ ШТОРМ (Kp ≥ 5)</b> — значні збурення магнітосфери. ';
-            gText += `X-Ray Flux: <b>${solarData.xray}</b> · Proton Flux: <b>${solarData.proton}</b> (GOES/noaa-scales). `;
-            gText += `Сонячні плями SSN = <b>${solarData.ssn}</b> — ${solarData.ssn > 150 ? 'пік активності' : solarData.ssn > 80 ? 'активна фаза' : 'спокійна фаза'} сонячного циклу 25.`;
-            geoN.innerHTML = gText;
-
-            // --- SYSTEM VERDICT ---
-            const isCritical = solarData.kp >= 5 || solarData.speed > 700;
-            const isActive   = solarData.speed > 450 || solarData.kp >= 3;
-            let vText = '<b>ВИСНОВОК СИСТЕМИ:</b> ';
-            if (isCritical) {
-                vText += 'КРИТИЧНА АКТИВНІСТЬ. Зафіксовано геомагнітний шторм або екстремальний сонячний вітер. Потенційний вплив на навігацію, радіозв\'язок та електромережі.';
-            } else if (isActive) {
-                vText += 'ПІДВИЩЕНА АКТИВНІСТЬ. Параметри сонячного вітру вище норми. Рекомендовано спостереження за геомагнітними коливаннями.';
-            } else {
-                vText += 'СТАБІЛЬНИЙ СТАН. Усі параметри в межах норми. Геомагнітне поле спокійне. Іоносфера стабільна.';
-            }
-            vText += `<br><br><small style="opacity:0.5; font-size:9px;">ДЖЕРЕЛА: NOAA/SWPC (DSCOVR L1 + GOES). ОНОВЛЕННЯ: кожні 30 сек. СТАНЦІЯ: IBONARIUM 2026.</small>`;
-            verdict.innerHTML = vText;
-        }
 
         // Starfield Engine
         const sc = document.getElementById('stars'); const sctx = sc.getContext('2d');
